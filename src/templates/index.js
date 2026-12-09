@@ -2,13 +2,14 @@
  * 模板总表与知识点清单
  *
  * KNOWLEDGE_POINTS 和设计文档第 4 节一致：编号、单元、名称、诊断权重（high 高 / mid 中 / low 低）。
- * 目前只有第一到第三单元；第四到第七单元的知识点和模板一起加。
+ * 目前有第一到第四单元；第五到第七单元的知识点和模板一起加。
  * 加载时检查：模板编号不能重复，模板的知识点必须在清单里。
  */
 
 import { TEMPLATES_U1 } from './u1.js';
 import { TEMPLATES_U2 } from './u2.js';
 import { TEMPLATES_U3 } from './u3.js';
+import { TEMPLATES_U4 } from './u4.js';
 
 export const WEIGHTS = Object.freeze(['high', 'mid', 'low']);
 export const WEIGHT_LABEL = Object.freeze({ high: '高', mid: '中', low: '低' });
@@ -37,11 +38,14 @@ export const KNOWLEDGE_POINTS = Object.freeze([
   kp('U3-03', '估算钱够不够', 'mid'),
   kp('U3-04', '看错数位', 'mid'),
   kp('U3-05', '多步加减应用题', 'high'),
+  kp('U4-01', '三边关系', 'high'),
+  kp('U4-02', '用内角和求未知角', 'high'),
+  kp('U4-03', '内角和的判断与拓展', 'mid'),
 ]);
 
 export const KP_BY_ID = Object.freeze(Object.fromEntries(KNOWLEDGE_POINTS.map((k) => [k.id, k])));
 
-export const TEMPLATES = Object.freeze([...TEMPLATES_U1, ...TEMPLATES_U2, ...TEMPLATES_U3]);
+export const TEMPLATES = Object.freeze([...TEMPLATES_U1, ...TEMPLATES_U2, ...TEMPLATES_U3, ...TEMPLATES_U4]);
 
 const byId = {};
 const byKp = {};
