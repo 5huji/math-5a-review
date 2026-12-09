@@ -53,7 +53,6 @@ export const CAUSES = Object.freeze({
   'concept.symmetry-distance': '概念 · 对应点到对称轴的距离',
   'concept.triangle-sides': '概念 · 三角形三边关系',
   'concept.angle-sum': '概念 · 三角形内角和',
-  'concept.isosceles-base': '概念 · 等腰三角形底角相等',
   'method.sign-in-brackets': '方法 · 去括号没变号',
   'method.estimate-direction': '方法 · 估算方向',
   'method.relation': '方法 · 数量关系',
