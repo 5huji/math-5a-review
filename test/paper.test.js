@@ -44,8 +44,8 @@ describe('模板总表与知识点清单', () => {
     assert.deepEqual(low, ['U1-02', 'U2-05']);
   });
 
-  test('模板总表：38 个模板，按编号、按知识点都能查到', () => {
-    assert.equal(TEMPLATES.length, 38);
+  test('模板总表：37 个模板，按编号、按知识点都能查到', () => {
+    assert.equal(TEMPLATES.length, 37);
     for (const t of TEMPLATES) {
       assert.equal(TEMPLATES_BY_ID[t.id], t);
       assert.ok(TEMPLATES_BY_KP[t.kp].includes(t), t.id);

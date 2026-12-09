@@ -1,7 +1,8 @@
 /**
  * 第四单元 三角形的边与角：题型模板
  * 对应设计文档第 4 节 U4-01 ~ U4-03。全部是整数，不涉及小数除法（设计文档第 3 节）。
- * 本册没有三角形分类，题面和讲解里只说“锐角”“直角”“钝角”，不说“锐角三角形”等分类名称。
+ * 本册没有三角形分类，题面和讲解里只说“锐角”“直角”“钝角”，不说“锐角三角形”“等腰三角形”等分类名称。
+ * 多边形内角和 180° × (n − 2) 见课本第 115 页第 15 题，所以 U4-03-polygon 出到七边形。
  */
 
 import { BLANK, defineTemplate, decAnswer, choiceAnswer, mistakes } from './common.js';
@@ -153,41 +154,6 @@ const U4_02_RIGHT = defineTemplate({
   },
 });
 
-const U4_02_ISOSCELES = defineTemplate({
-  id: 'U4-02-isosceles', kp: 'U4-02', type: 'fill', seconds: 35,
-  gen(rng) {
-    const askBase = rng.chance(0.5);
-    if (askBase) {
-      const v = 2 * rng.until((g) => g.int(10, 70), (x) => x !== 30);
-      const base = (180 - v) / 2;
-      const answer = int(base);
-      return {
-        params: { v, ab: 1 },
-        prompt: `一个等腰三角形的顶角是 ${v}°，它的一个底角是${BLANK}°。`,
-        answer,
-        mistakes: mistakes(answer, [
-          [180 - v, 'concept.isosceles-base'],
-          [v, 'concept.isosceles-base'],
-        ]),
-        explain: `等腰三角形的两个底角相等：(180° − ${v}°) ÷ 2 = ${base}°。`,
-      };
-    }
-    const b = rng.until((g) => g.int(25, 85), (x) => x !== 60 && x !== 45);
-    const v = 180 - 2 * b;
-    const answer = int(v);
-    return {
-      params: { b, ab: 0 },
-      prompt: `一个等腰三角形的一个底角是 ${b}°，它的顶角是${BLANK}°。`,
-      answer,
-      mistakes: mistakes(answer, [
-        [180 - b, 'concept.isosceles-base'],
-        [b, 'concept.isosceles-base'],
-      ]),
-      explain: `两个底角都是 ${b}°：180° − ${b}° × 2 = ${v}°。`,
-    };
-  },
-});
-
 // ---------- U4-03 内角和的判断与拓展 ----------
 
 function triple(g, sum) {
@@ -301,10 +267,9 @@ const U4_03_BIG = defineTemplate({
       prompt: `一个三角形里有两个角是 ${a}° 和 ${b}°，最大的那个角是${BLANK}°。`,
       answer,
       mistakes: mistakes(answer, [
-        [Math.max(a, b), 'review.places'],
         [360 - a - b, 'concept.angle-sum'],
         [a + b, 'method.relation'],
-      ].filter(([, cause]) => cause !== 'review.places')),
+      ]),
       explain: `第三个角是 180° − ${a}° − ${b}° = ${c}°，比 ${a}° 和 ${b}° 都大，所以最大的角是 ${c}°。`,
     };
   },
@@ -316,7 +281,6 @@ export const TEMPLATES_U4 = Object.freeze([
   U4_01_JUDGE,
   U4_02_THIRD,
   U4_02_RIGHT,
-  U4_02_ISOSCELES,
   U4_03_WHICH,
   U4_03_ACUTE_JUDGE,
   U4_03_QUAD,

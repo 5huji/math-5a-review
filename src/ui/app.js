@@ -4,7 +4,7 @@
  * 页面：首页 → 卷子预览 → 诊断卷（一屏一题，做的时候不显示对错）→ 结果。
  * 数据存在本机 IndexedDB，经 src/store/db.js 读写。
  * index.html 里要有 <main id='app'>，并用 <script type='module' src='src/ui/app.js'> 引入。
- * 错题复练、主任务、星星还没做，下一步再加。
+ * 练习（错题复练 → 主任务 → 收尾回测）和星星结算也在这里。
  */
 
 import { buildDiagnosticPaper, paperKeys, summarizePaper } from '../exam/paper.js';
@@ -23,6 +23,7 @@ const UNIT_NAMES = {
   1: '第一单元 小数的意义和性质',
   2: '第二单元 图形的位置与运动（一）',
   3: '第三单元 小数加减法',
+  4: '第四单元 三角形的边与角',
 };
 // shortcut: 提醒天数先写死 7 天，设计文档定了别的数再改
 const BACKUP_REMIND_DAYS = 7;
@@ -39,7 +40,6 @@ const notice = (msg) => (msg ? `<div class='card notice'>${esc(msg)}</div>` : ''
 // ---------- 首页（给孩子看）、错题本、家长页 ----------
 
 const UNITS_LATER = [
-  ['第四单元', '三角形的边与角', '12/19'],
   ['第五单元', '小数乘法', '12/19'],
   ['第六单元', '多边形面积的计算', '12/19'],
   ['第七单元', '字母表达', '12/26'],
