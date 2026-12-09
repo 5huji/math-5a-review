@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# 依赖和临时文件
+node_modules/
+*.log
+
+# 本地密钥（以后如果接 DeepSeek 之类的接口，密钥放这里，不要上传）
+.env
+.env.*

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>界面原型 · 五上数学复习</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2b2b;--mute:#8a7f70;--green:#3f9142;--red:#d1493f;--orange:#f2a23a;--blue:#4a7fd1;--line:#eadfcb;--soft:#fff3df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:1160px;margin:0 auto;padding:16px 20px 80px}
+h1{font-size:28px;margin:4px 0}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--soft);color:#9a5d00;margin-right:4px}
+.tag.red{background:#fdecea;color:var(--red)}
+.tag.blue{background:#e8f0fb;color:var(--blue)}
+/* 原型导航（终版没有） */
+.proto{position:sticky;top:0;z-index:9;background:#2b2b2b;color:#fff;font-size:14px;padding:6px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.proto button{padding:4px 10px;font-size:14px;background:#444}
+.proto button.on{background:var(--orange)}
+section{display:none}section.on{display:block}
+/* 首页 */
+.top{display:grid;grid-template-columns:1fr;gap:16px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#3f9142,#5cae5f);color:#fff;border:0}
+.hero h1{color:#fff}
+.hero .steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.hero .steps span{background:rgba(255,255,255,.2);border-radius:10px;padding:2px 10px;font-size:15px}
+.hero button{background:#fff;color:var(--green);font-size:22px;font-weight:700;padding:14px 28px}
+.stars{text-align:center}
+.stars .n{font-size:44px;font-weight:700;color:var(--orange);line-height:1.1}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.unit .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f1e9da;margin:8px 0 4px}
+.bar i{display:block}
+.m{background:var(--green)}.p{background:var(--orange)}.w{background:var(--red)}
+.legend{font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}
+.unit.locked{opacity:.55}
+.kps{margin-top:8px;font-size:15px;display:none}
+.unit.open .kps{display:block}
+.kps div{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:4px 0}
+.wb-item{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.dots{letter-spacing:4px;color:var(--green);font-size:20px}
+.dots .o{color:#ddd}
+.parent-link{text-align:center;margin-top:20px}
+/* 做题 */
+.phase{display:flex;gap:4px;margin:8px 0 14px}
+.phase div{flex:1;text-align:center;font-size:14px;padding:4px;border-radius:8px;background:#f1e9da;color:var(--mute)}
+.phase .done{background:#dcefdc;color:var(--green)}
+.phase .now{background:var(--orange);color:#fff;font-weight:600}
+.work{display:grid;grid-template-columns:1fr;gap:16px}
+.qgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.q .t{font-size:20px}
+.qno{display:inline-block;width:28px;height:28px;border-radius:14px;background:var(--orange);color:#fff;text-align:center;line-height:28px;font-size:15px;margin-right:6px}
+.ans{display:inline-block;min-width:120px;height:40px;border:2px solid var(--line);border-radius:8px;vertical-align:middle;margin-top:6px;padding:2px 10px;font-size:20px}
+.ans.focus{border-color:var(--orange);background:var(--soft)}
+.unsure{font-size:14px;color:var(--mute);margin-left:10px}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:start}
+.key{font-size:28px;min-height:64px;padding:0;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.key.fn{font-size:18px;background:#f4ede0}.key.zero{grid-column:span 3}.key.go{background:var(--green);color:#fff;border-color:var(--green);font-size:18px}
+.bad{border-left:6px solid var(--red)}.ok{border-left:6px solid var(--green)}
+.hint{background:var(--soft);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:16px}
+/* 结算 */
+.big-star{font-size:64px;text-align:center}
+.ev{background:#eaf6ea;border-radius:10px;padding:8px 12px;margin:6px 0}
+/* 家长 */
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+/* iPad Air 4 横屏 */
+@media (orientation:landscape) and (min-width:1000px){
+  .top{grid-template-columns:3fr 1fr}
+  .units{grid-template-columns:repeat(4,1fr)}
+  .work{grid-template-columns:1fr 360px}
+  .qgrid{grid-template-columns:1fr 1fr}
+  .keypad{position:sticky;top:60px}
+  .pgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class='proto'>原型，数据是假的：
+  <button data-go='home' class='on'>首页</button><button data-go='work'>做题</button><button data-go='fix'>订正</button>
+  <button data-go='settle'>结算</button><button data-go='wb'>错题本</button><button data-go='parent'>家长</button>
+</div>
+<main>
+
+<!-- 首页 -->
+<section id='home' class='on'>
+  <div class='top'>
+    <div class='card hero'>
+      <h1>今天练一练吧！</h1>
+      <div>第 1 次练习 · 12/12（周六） · 第一到第三单元</div>
+      <div class='steps'><span>① 复练错题 3 道</span><span>② 主任务 约 25 分钟</span><span>③ 收尾回测</span></div>
+      <button data-go='work'>开始今天的练习 →</button>
+    </div>
+    <div class='card stars'>
+      <div class='n'>⭐ 37</div>
+      <div>累计星星</div>
+      <div class='sub'>已完成 2 次练习<br>毕业错题 5 道</div>
+    </div>
+  </div>
+
+  <h2>我的单元</h2>
+  <div class='units'>
+    <div class='card unit' data-toggle>
+      <b>第一单元</b><div class='sub'>小数的意义和性质</div>
+      <div class='bar'><i class='m' style='width:43%'></i><i class='p' style='width:29%'></i><i class='w' style='width:14%'></i></div>
+      <div class='sub'>掌握 3 / 7 · 点开看明细</div>
+      <div class='kps'>
+        <div><span>小数的意义与计数单位</span><span class='tag'>练习中</span></div>
+        <div><span>小数点移动</span><span class='tag red'>薄弱</span></div>
+        <div><span>名数改写</span><span class='tag blue'>掌握</span></div>
+        <div><span>…还有 4 个</span><span></span></div>
+      </div>
+    </div>
+    <div class='card unit' data-toggle>
+      <b>第二单元</b><div class='sub'>图形的位置与运动（一）</div>
+      <div class='bar'><i class='m' style='width:20%'></i><i class='p' style='width:40%'></i></div>
+      <div class='sub'>掌握 1 / 5 · 点开看明细</div>
+      <div class='kps'><div><span>用数对确定位置</span><span class='tag'>练习中</span></div><div><span>平移</span><span class='tag blue'>掌握</span></div></div>
+    </div>
+    <div class='card unit' data-toggle>
+      <b>第三单元</b><div class='sub'>小数加减法</div>
+      <div class='bar'><i class='m' style='width:40%'></i><i class='w' style='width:20%'></i></div>
+      <div class='sub'>掌握 2 / 5 · 点开看明细</div>
+      <div class='kps'><div><span>小数加减竖式</span><span class='tag red'>薄弱</span></div></div>
+    </div>
+    <div class='card unit locked'><b>第四单元</b><div class='sub'>三角形的边与角</div><div class='bar'></div><div class='sub'>🔒 12/19 开放</div></div>
+    <div class='card unit locked'><b>第五单元</b><div class='sub'>小数乘法</div><div class='bar'></div><div class='sub'>🔒 12/19 开放</div></div>
+    <div class='card unit locked'><b>第六单元</b><div class='sub'>多边形面积的计算</div><div class='bar'></div><div class='sub'>🔒 12/19 开放</div></div>
+    <div class='card unit locked'><b>第七单元</b><div class='sub'>字母表达</div><div class='bar'></div><div class='sub'>🔒 12/26 开放</div></div>
+    <div class='card'><div class='legend'><b class='m'></b>掌握<b class='p'></b>练习中<b class='w'></b>薄弱<b style='background:#f1e9da'></b>未诊断</div></div>
+  </div>
+
+  <div class='card'>
+    <div class='row'><h2 class='grow'>错题本 · 还有 4 道没过关</h2><button class='ghost' data-go='wb'>全部 →</button></div>
+    <div class='wb-item'><span class='grow'>3.6 + 2.45 = （ ）<br><span class='tag red'>末位没对齐</span></span><span class='dots'>●<span class='o'>●</span></span></div>
+    <div class='wb-item'><span class='grow'>4 米 5 厘米 = （ ）米<br><span class='tag red'>进率弄错</span></span><span class='dots'><span class='o'>●●</span></span></div>
+  </div>
+
+  <div class='parent-link'><button class='ghost' data-go='parent'>👤 家长</button>
+    <div class='sub'>上次备份是 3 天前</div></div>
+</section>
+
+<!-- 做题 -->
+<section id='work'>
+  <div class='row'><h2 class='grow'>主任务 · 第 2 / 4 页</h2><span class='sub'>⏱ 12:30</span><button class='ghost'>退出</button></div>
+  <div class='phase'><div class='done'>✓ 复练错题</div><div class='now'>主任务</div><div>收尾回测</div><div>结算</div></div>
+  <div class='work'>
+    <div class='qgrid'>
+      <div class='card q'><div class='t'><span class='qno'>7</span>0.36 × 100 = （ ）</div><span class='ans focus'>36</span><label class='unsure'><input type='checkbox'> 我不确定</label></div>
+      <div class='card q'><div class='t'><span class='qno'>8</span>5 米 8 厘米 = （ ）米</div><span class='ans'></span><label class='unsure'><input type='checkbox'> 我不确定</label></div>
+      <div class='card q'><div class='t'><span class='qno'>9</span>7.05 − 2.8 = （ ）</div><span class='ans'></span><label class='unsure'><input type='checkbox'> 我不确定</label></div>
+      <div class='card q'><div class='t'><span class='qno'>10</span>点 A 向右平移 3 格后的位置是（ ， ）</div><span class='ans' style='min-width:60px'></span> ， <span class='ans' style='min-width:60px'></span></div>
+      <div class='card q'><div class='t'><span class='qno'>11</span>3.40 和 3.4 的大小</div>
+        <button class='ghost'>＞</button> <button class='ghost'>＜</button> <button class='ghost' style='border-color:var(--orange)'>＝</button></div>
+      <div class='card q'><div class='t'><span class='qno'>12</span>把 12 0500 0000 改写成用“亿”作单位的数（保留一位小数）</div><span class='ans'></span></div>
+    </div>
+    <div>
+      <div class='keypad'>
+        <button class='key'>7</button><button class='key'>8</button><button class='key'>9</button><button class='key fn'>⌫</button>
+        <button class='key'>4</button><button class='key'>5</button><button class='key'>6</button><button class='key fn'>清空</button>
+        <button class='key'>1</button><button class='key'>2</button><button class='key'>3</button><button class='key'>.</button>
+        <button class='key zero'>0</button><button class='key go'>下一格</button>
+      </div>
+      <button style='width:100%;margin-top:12px;font-size:20px' data-go='fix'>交这一页 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 订正 -->
+<section id='fix'>
+  <h2>订正：看懂了，换个数字再做一次</h2>
+  <div class='phase'><div class='done'>✓ 复练错题</div><div class='now'>主任务</div><div>收尾回测</div><div>结算</div></div>
+  <div class='work'>
+    <div>
+      <div class='card bad'><b style='color:var(--red)'>第 8 题 错了</b>
+        <div class='q'><div class='t'>5 米 8 厘米 = （ ）米</div></div>
+        <div>你的答案：5.8　正确答案：<b>5.08</b></div>
+        <div class='hint'>错因：进率弄错。1 厘米 = 0.01 米，8 厘米是 0.08 米，不是 0.8 米。</div>
+      </div>
+      <div class='card q' style='margin-top:12px'><div class='t'><span class='qno'>8</span><span class='sub'>（重做）</span>3 米 6 厘米 = （ ）米</div><span class='ans focus'></span></div>
+    </div>
+    <div class='keypad'>
+      <button class='key'>7</button><button class='key'>8</button><button class='key'>9</button><button class='key fn'>⌫</button>
+      <button class='key'>4</button><button class='key'>5</button><button class='key'>6</button><button class='key fn'>清空</button>
+      <button class='key'>1</button><button class='key'>2</button><button class='key'>3</button><button class='key'>.</button>
+      <button class='key zero'>0</button><button class='key go' data-go='settle'>下一格</button>
+    </div>
+  </div>
+</section>
+
+<!-- 结算 -->
+<section id='settle'>
+  <div class='card' style='max-width:640px;margin:20px auto;text-align:center'>
+    <div class='big-star'>⭐ +6</div>
+    <h1>练习完成！</h1>
+    <p>做了 24 道，对了 21 道 · 用时 38 分钟</p>
+    <div class='ev'>🎓 一道错题毕业了：小数点移动（+1）</div>
+    <div class='ev'>🏆 掌握了：名数改写（+2）</div>
+    <div class='ev'>✅ 完成一次练习（+3）</div>
+    <p class='sub'>累计星星 37 → 43</p>
+  </div>
+  <div class='card' style='max-width:640px;margin:0 auto'>
+    <div class='row'><span class='grow'>请家长导出备份，防止记录丢失。</span><button>导出备份</button><button class='ghost' data-go='home'>回首页</button></div>
+  </div>
+</section>
+
+<!-- 错题本 -->
+<section id='wb'>
+  <div class='row'><h1 class='grow'>错题本</h1><button class='ghost' data-go='home'>回首页</button></div>
+  <p class='sub'>在两次不同的练习里各做对一次（换了数字），这道题就毕业了。● 是已经做对的次数。</p>
+  <div class='card'>
+    <h2>第一单元</h2>
+    <div class='wb-item'><span class='grow'><b>名数改写</b>　4 米 5 厘米 = （ ）米<br><span class='tag red'>进率弄错</span><span class='sub'>当时写 4.5，应为 4.05</span></span><span class='dots'><span class='o'>●●</span></span></div>
+    <div class='wb-item'><span class='grow'><b>小数点移动</b>　0.7 ÷ 100 = （ ）<br><span class='tag red'>小数点移错位</span></span><span class='dots'>●<span class='o'>●</span></span></div>
+  </div>
+  <div class='card' style='margin-top:12px'>
+    <h2>第三单元</h2>
+    <div class='wb-item'><span class='grow'><b>小数加减竖式</b>　3.6 + 2.45 = （ ）<br><span class='tag red'>末位没对齐</span></span><span class='dots'>●<span class='o'>●</span></span></div>
+    <div class='wb-item'><span class='grow'><b>多步加减应用题</b>　（不确定，答对了）<br><span class='tag'>我不确定</span></span><span class='dots'><span class='o'>●●</span></span></div>
+  </div>
+  <div class='card' style='margin-top:12px'><h2>已毕业 5 道</h2><span class='sub'>点开可以看（终版再做）</span></div>
+</section>
+
+<!-- 家长 -->
+<section id='parent'>
+  <div class='row'><h1 class='grow'>家长</h1><button class='ghost' data-go='home'>回首页</button></div>
+  <div class='pgrid'>
+    <div class='card'><h2>⚠️ 需要家长讲解</h2>
+      <div class='wb-item'><span class='grow'><b>小数加减竖式</b><br>“末位没对齐”连着错了 3 次，已暂停推送</span><button>讲完了</button></div>
+    </div>
+    <div class='card'><h2>出一张诊断卷</h2>
+      <label><input type='checkbox' checked> 第一单元</label>　<label><input type='checkbox' checked> 第二单元</label>　<label><input type='checkbox' checked> 第三单元</label>
+      <div class='row' style='margin-top:10px'><button>只做诊断卷</button><span class='sub'>不显示对错、不复练，做完统一看结果</span></div>
+    </div>
+    <div class='card'><h2>练习记录</h2>
+      <table><tr><th>日期</th><th>类型</th><th>对 / 做</th><th>星星</th></tr>
+      <tr><td>12/06</td><td>练习</td><td>21 / 24</td><td>6</td></tr>
+      <tr><td>11/29</td><td>诊断卷</td><td>15 / 20</td><td>3</td></tr></table>
+    </div>
+    <div class='card'><h2>按错因统计</h2>
+      <div>末位没对齐 <span class='tag red'>3</span>　进率弄错 <span class='tag red'>2</span>　小数点移错位 <span class='tag red'>1</span>　待定 <span class='tag'>1</span></div>
+    </div>
+    <div class='card'><h2>考前待复查清单</h2><span class='sub'>第 5 次（1/9–10）才会有内容</span></div>
+    <div class='card'><h2>备份</h2>
+      <p>上次备份：3 天前 · 浏览器已同意长期保存</p>
+      <div class='row'><button>导出备份</button><button class='ghost'>从备份恢复</button></div>
+    </div>
+    <div class='card'><h2>AI 讲解（第二版）</h2>
+      <p class='sub'>填 DeepSeek Key 后，规则判不出的错因由 AI 推测。Key 只存在这台 iPad 上。</p>
+      <span class='ans' style='min-width:260px'></span> <button class='ghost'>保存</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+// 原型：只切换页面、展开单元卡
+document.addEventListener('click', (ev) => {
+  const go = ev.target.closest('[data-go]');
+  if (go) {
+    document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === go.dataset.go));
+    document.querySelectorAll('.proto button').forEach((b) => b.classList.toggle('on', b.dataset.go === go.dataset.go));
+    window.scrollTo(0, 0);
+    return;
+  }
+  ev.target.closest('[data-toggle]')?.classList.toggle('open');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>五年级上册 · 数学练习（体验版）</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2b2b;--mute:#8a7f70;--green:#3f9142;--red:#d1493f;--orange:#f2a23a;--line:#eadfcb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:24px 0 8px;color:var(--green)}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 18px;background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+.q-no{display:inline-block;min-width:28px;height:28px;border-radius:14px;background:var(--orange);color:#fff;text-align:center;font-size:15px;line-height:28px;margin-right:8px}
+.tag{font-size:13px;color:var(--mute);margin-left:6px}
+.q-text{font-size:20px;margin:6px 0 10px}
+input.ans{font:inherit;font-size:20px;width:160px;padding:6px 10px;border:2px solid var(--line);border-radius:8px}
+input.ans:focus{outline:none;border-color:var(--orange)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{padding:8px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:20px;min-width:56px}
+.choice.on{border-color:var(--orange);background:#fff3df}
+.unsure{font-size:15px;color:var(--mute);margin-left:12px;user-select:none}
+.ok{border-left:6px solid var(--green)}
+.bad{border-left:6px solid var(--red)}
+.mid{border-left:6px solid var(--orange)}
+.verdict{font-weight:600}
+.ok .verdict{color:var(--green)}
+.bad .verdict{color:var(--red)}
+.mid .verdict{color:var(--orange)}
+.hint{background:#fff3df;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:16px}
+.explain{color:#555;font-size:16px;margin-top:4px}
+.score{font-size:40px;font-weight:700;color:var(--green)}
+.event{background:#eaf6ea;border-radius:10px;padding:8px 12px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dots{letter-spacing:3px;color:var(--orange)}
+</style>
+</head>
+<body>
+<main id='app'></main>
+<script>
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const fmt = (x) => String(Number(x.toFixed(6)));
+const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const UNITS = { 1: '第一单元 小数的意义和性质', 2: '第二单元 图形的位置与运动（一）', 3: '第三单元 小数加减法' };
+
+// ---------- 题目模板：每个知识点一个，每次换数字 ----------
+const TEMPLATES = [
+  { kp: 'U1-01', name: '小数的意义', unit: 1, gen() {
+    if (Math.random() < 0.5) {
+      const a = R(11, 99);
+      return { text: `0.${a} 里面有（　）个 0.01`, answer: String(a),
+        explain: `0.${a} 表示 ${a} 个百分之一，也就是 ${a} 个 0.01。`,
+        mistakes: { [Math.floor(a / 10)]: '这是 0.1 的个数，题目问的是 0.01 的个数。' } };
+    }
+    const x = R(1, 9);
+    let y;
+    do { y = R(1, 9); } while (y === x);
+    return { text: `${x} 个 0.1 和 ${y} 个 0.01 组成的数是（　）`, answer: `0.${x}${y}`,
+      explain: `${x} 个 0.1 是 0.${x}，${y} 个 0.01 是 0.0${y}，合起来是 0.${x}${y}。`,
+      mistakes: { [`${x}.${y}`]: `0.1 是十分之一，${x} 个 0.1 是 0.${x}，不是 ${x}。`, [`0.${y}${x}`]: '十分位和百分位写反了。' } };
+  } },
+  { kp: 'U1-02', name: '小数的性质', unit: 1, gen() {
+    const n = R(2, 9), d = R(1, 9);
+    if (Math.random() < 0.5) {
+      return { text: `把 ${n}.0${d}0 化简，结果是（　）`, answer: `${n}.0${d}`, exact: true,
+        explain: '小数的末尾去掉 0，大小不变；中间的 0 不能去掉。',
+        mistakes: { [`${n}.${d}`]: '中间的 0 不能去掉，只能去掉末尾的 0。' } };
+    }
+    return { text: `把 ${n} 改写成两位小数是（　）`, answer: `${n}.00`, exact: true,
+      explain: `在 ${n} 的后面点上小数点，再添两个 0：${n}.00。`,
+      mistakes: { [`${n}.0`]: '题目要两位小数，小数点后面要有两位。' } };
+  } },
+  { kp: 'U1-03', name: '小数比较大小', unit: 1, gen() {
+    const kind = R(0, 2);
+    let a, b;
+    if (kind === 0) { a = `0.${R(5, 9)}`; b = `0.${R(1, 4)}${R(1, 9)}`; }
+    else if (kind === 1) { a = `${R(1, 9)}.${R(1, 9)}`; b = a + '0'; }
+    else { const i = R(1, 9); a = `${i}.${R(1, 8)}${R(1, 9)}`; b = `${i}.${R(1, 9)}`; }
+    if (Math.random() < 0.5) [a, b] = [b, a];
+    const d = Number(a) - Number(b);
+    const answer = Math.abs(d) < 1e-9 ? '=' : d > 0 ? '>' : '<';
+    return { text: `${a} 〇 ${b}，圆圈里填（　）`, type: 'choice', choices: ['>', '<', '='], answer,
+      explain: '先比整数部分，再从十分位起一位一位比，不看小数的位数多少。末尾添 0 或去掉 0，大小不变。', mistakes: {} };
+  } },
+  { kp: 'U1-04', name: '小数点移动', unit: 1, gen() {
+    const dp = R(1, 2), m = dp === 1 ? R(11, 99) : R(101, 999);
+    const x = m / 10 ** dp;
+    const [op, k] = pick([['×', 10], ['×', 100], ['×', 1000], ['÷', 10], ['÷', 100]]);
+    const mul = op === '×';
+    const zeros = String(k).length - 1;
+    return { text: `${fmt(x)} ${op} ${k} = （　）`, answer: fmt(mul ? x * k : x / k),
+      explain: `${mul ? '乘' : '除以'} ${k}，小数点向${mul ? '右' : '左'}移动 ${zeros} 位，位数不够用 0 补。`,
+      mistakes: {
+        [fmt(mul ? x / k : x * k)]: `小数点移动的方向反了：${mul ? '乘' : '除以'} ${k} 要向${mul ? '右' : '左'}移。`,
+        [fmt(mul ? (x * k) / 10 : (x / k) * 10)]: `小数点移动的位数不对：数一数 ${k} 后面有几个 0。` } };
+  } },
+  { kp: 'U1-05', name: '名数改写', unit: 1, gen() {
+    if (Math.random() < 0.5) {
+      const m = R(1, 9), c = R(1, 9);
+      return { text: `${m} 米 ${c} 厘米 = （　）米`, answer: `${m}.0${c}`,
+        explain: `1 厘米 = 0.01 米，${c} 厘米 = 0.0${c} 米，所以是 ${m}.0${c} 米。`,
+        mistakes: { [`${m}.${c}`]: `${c} 厘米是 0.0${c} 米，不是 0.${c} 米。` } };
+    }
+    const a = R(1, 9), b = R(1, 9);
+    return { text: `${a}.${b} 千克 = （　）克`, answer: String(a * 1000 + b * 100),
+      explain: `1 千克 = 1000 克，${a}.${b} × 1000 = ${a * 1000 + b * 100}。`,
+      mistakes: { [String(a * 100 + b * 10)]: '千克和克之间的进率是 1000，不是 100。', [`${a}${b}`]: '要乘 1000，小数点向右移动 3 位。' } };
+  } },
+  { kp: 'U1-06', name: '用万、亿作单位', unit: 1, gen() {
+    const a = R(101, 999);
+    if (Math.random() < 0.5) {
+      const n = a * 100;
+      return { text: `${n} = （　）万`, answer: fmt(a / 100),
+        explain: `用“万”作单位，把小数点向左移动 4 位：${n} = ${fmt(a / 100)} 万。`,
+        mistakes: { [fmt(a / 10)]: '要向左移 4 位，不是 3 位。', [fmt(a / 1000)]: '移多了一位，用“万”作单位是向左移 4 位。' } };
+    }
+    const n = a * 1000000;
+    return { text: `${n} = （　）亿`, answer: fmt(a / 100),
+      explain: `用“亿”作单位，把小数点向左移动 8 位：${n} = ${fmt(a / 100)} 亿。`,
+      mistakes: { [fmt(a / 10)]: '要向左移 8 位，再数一遍 0 的个数。', [String(a * 100)]: '这是用“万”作单位的结果，题目要用“亿”。' } };
+  } },
+  { kp: 'U2-01', name: '旋转', unit: 2, gen() {
+    const h = R(1, 12), cw = Math.random() < 0.5, dir = cw ? '顺' : '逆';
+    const to = (s) => ((h - 1 + s) % 12 + 12) % 12 + 1;
+    if (Math.random() < 0.5) {
+      const st = R(1, 6), deg = st * 30, k = to(cw ? st : -st);
+      const mk = { [st * 5]: '这是分钟数。钟面一圈是 360°，相邻两个数之间是 30°。' };
+      if (st !== 6) mk[360 - deg] = '方向数反了：顺时针是按 1、2、3…… 的顺序转，逆时针反过来。';
+      return { text: `钟面上，指针从“${h}”绕中心${dir}时针旋转到“${k}”，旋转了（ ）°`, answer: String(deg),
+        explain: `从“${h}”${dir}时针数到“${k}”是 ${st} 格，每格 30°，${st} × 30° = ${deg}°。`, mistakes: mk };
+    }
+    const ang = pick([60, 90, 120, 180]);
+    const step = ang / 30;
+    return { text: `钟面上，指针从“${h}”绕中心${cw ? '顺' : '逆'}时针旋转 ${ang}°，指向（　）`, answer: String(to(cw ? step : -step)),
+      explain: `钟面上相邻两个数之间是 30°，${ang}° 是 ${step} 格；${cw ? '顺时针和钟表指针平时转的方向相同' : '逆时针和钟表指针平时转的方向相反'}。`,
+      mistakes: ang !== 180 ? { [to(cw ? -step : step)]: '方向转反了。顺时针就是钟表指针平时转的方向。' } : {} };
+  } },
+  { kp: 'U2-02', name: '对称轴条数', unit: 2, gen() {
+    const SHAPES = [
+      ['正方形', 4, 2, '除了两条中线，两条对角线也是正方形的对称轴。'],
+      ['长方形', 2, 4, '长方形的对角线不是对称轴，沿对角线对折，两边不能完全重合。'],
+      ['等边三角形', 3, 1, '三条边一样长，每个顶点和对边中点的连线都是对称轴。'],
+      ['等腰三角形（不是等边的）', 1, 3, '只有底边上的那条中线是对称轴。'],
+      ['等腰梯形', 1, 2, '只有连接上下底中点的那条线是对称轴。'],
+      ['正六边形', 6, 3, '连接相对顶点的 3 条，加上连接相对边中点的 3 条，一共 6 条。'],
+      ['正五边形', 5, 1, '每个顶点和对边中点的连线都是对称轴，一共 5 条。'],
+      ['菱形（不是正方形）', 2, 4, '菱形只有两条对角线是对称轴，连接对边中点的线不是。'],
+      ['平行四边形（不是长方形，也不是菱形）', 0, 2, '一般的平行四边形沿哪条直线对折都不能完全重合，不是轴对称图形，对称轴是 0 条。'],
+      ['正八边形', 8, 4, '连接相对顶点的 4 条，加上连接相对边中点的 4 条，一共 8 条。'],
+      ['半圆', 1, 2, '只有过圆心、和直径垂直的那条线是对称轴。'],
+    ];
+    if (Math.random() < 0.4) {
+      const three = [];
+      for (const sh of shuffle(SHAPES)) if (three.length < 3 && !three.some((t) => t[1] === sh[1])) three.push(sh);
+      const most = Math.random() < 0.5, word = most ? '最多' : '最少';
+      const target = three.reduce((a, b) => (most ? (b[1] > a[1] ? b : a) : (b[1] < a[1] ? b : a)));
+      return { text: `${three.map((t) => t[0]).join('、')}中，哪个图形的对称轴${word}？`, type: 'choice',
+        choices: three.map((t) => t[0]), answer: target[0],
+        explain: three.map((t) => `${t[0]}有 ${t[1]} 条对称轴`).join('，') + `，所以对称轴${word}的是${target[0]}。`, mistakes: {} };
+    }
+    const [s, n, wrong, hint] = pick(SHAPES);
+    return { text: `${s}有（　）条对称轴`, answer: String(n), explain: `${s}有 ${n} 条对称轴。${hint}`, mistakes: { [wrong]: hint } };
+  } },
+  { kp: 'U2-03', name: '轴对称图形', unit: 2, gen() {
+    const YES = 'ABCDEHIMOTUVWXY'.split(''), NO = 'FGJLNPQRSZ'.split('');
+    const half = '这个字母转半圈能和原来重合，但找不到一条对折线，不是轴对称图形。';
+    const notSym = '这个字母找不到一条直线，对折后两边完全重合，不是轴对称图形。';
+    const isSym = '这个字母沿一条直线对折，两边能完全重合，是轴对称图形。';
+    if (Math.random() < 0.5) {
+      const ans = pick(YES), others = shuffle(NO).slice(0, 3), choices = shuffle([ans, ...others]);
+      return { text: `${choices.join('、')} 这几个大写字母中，哪个是轴对称图形？`, type: 'choice', choices, answer: ans,
+        explain: `${ans} 沿一条直线对折，两边能完全重合，是轴对称图形；其他几个都找不到这样的对折线。`,
+        mistakes: Object.fromEntries(others.map((c) => [c, 'NSZ'.includes(c) ? half : notSym])) };
+    }
+    const ans = pick(NO), others = shuffle(YES).slice(0, 3), choices = shuffle([ans, ...others]);
+    return { text: `${choices.join('、')} 这几个大写字母中，哪个不是轴对称图形？`, type: 'choice', choices, answer: ans,
+      explain: `${ans} 找不到一条对折后两边完全重合的直线，不是轴对称图形；其他几个都是。`,
+      mistakes: Object.fromEntries(others.map((c) => [c, isSym])) };
+  } },
+  { kp: 'U3-01', name: '小数加法', unit: 3, gen() {
+    const A = R(11, 99), B = R(101, 999);
+    const [p, q] = Math.random() < 0.5 ? [fmt(A / 10), fmt(B / 100)] : [fmt(B / 100), fmt(A / 10)];
+    const ans = fmt((A * 10 + B) / 100);
+    return { text: `${p} + ${q} = （　）`, answer: ans,
+      explain: `小数点对齐，也就是相同数位对齐，再从低位加起：${p} + ${q} = ${ans}。`,
+      mistakes: { [fmt((A + B) / 100)]: '数位没对齐：要把小数点对齐，不是把末尾对齐。' } };
+  } },
+  { kp: 'U3-02', name: '小数减法', unit: 3, gen() {
+    const n = R(5, 20);
+    let B;
+    do { B = R(101, n * 100 - 1); } while (B % 100 === 0);
+    const ans = fmt((n * 100 - B) / 100);
+    return { text: `${n} − ${fmt(B / 100)} = （　）`, answer: ans,
+      explain: `把 ${n} 看成 ${n}.00，小数点对齐再减，不够减就向前一位借 1：${n} − ${fmt(B / 100)} = ${ans}。`,
+      mistakes: { [fmt(n - Math.floor(B / 100) + (B % 100) / 100)]: `${n} 的小数部分是 0，要借位来减，不能把小数部分直接抄下来。` } };
+  } },
+  { kp: 'U3-03', name: '运算律简算', unit: 3, gen() {
+    const T = R(6, 12) * 10;
+    let A;
+    do { A = R(11, T - 11); } while (A % 10 === 0);
+    const C = T - A, B = R(11, 99);
+    return { text: `${fmt(A / 10)} + ${fmt(B / 10)} + ${fmt(C / 10)} = （　）（想一想怎样算简便）`, answer: fmt((T + B) / 10),
+      explain: `${fmt(A / 10)} + ${fmt(C / 10)} = ${T / 10}，先把这两个数凑成整数，再加 ${fmt(B / 10)}，结果是 ${fmt((T + B) / 10)}。加法交换律、结合律对小数同样适用。`, mistakes: {} };
+  } },
+  { kp: 'U3-04', name: '钱够不够', unit: 3, gen() {
+    const have = pick([10, 20, 50]);
+    let total;
+    do { total = have * 10 + R(-15, 15); } while (total === have * 10);
+    const p1 = R(Math.ceil(total * 0.3), Math.floor(total * 0.7)), p2 = total - p1;
+    const enough = total < have * 10;
+    return { text: `小明带了 ${have} 元，想买一本 ${fmt(p1 / 10)} 元的笔记本和一盒 ${fmt(p2 / 10)} 元的彩笔，钱够吗？`, type: 'choice', choices: ['够', '不够'], answer: enough ? '够' : '不够',
+      explain: `${fmt(p1 / 10)} + ${fmt(p2 / 10)} = ${fmt(total / 10)}（元），${enough ? '没有超过' : '超过了'} ${have} 元，所以${enough ? '够' : '不够'}。`, mistakes: {} };
+  } },
+];
+
+// ---------- 记录：存在这台电脑的浏览器里 ----------
+const LS = { wb: 'm5a-demo-wrongbook', round: 'm5a-demo-round' };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let wb = load(LS.wb, {});
+let round = load(LS.round, 0);
+let paper = null;
+const PASS_NEED = 2;
+const openEntries = () => Object.values(wb).filter((e) => e.status === 'active');
+const tplOf = (kp) => TEMPLATES.find((t) => t.kp === kp);
+
+// ---------- 判分 ----------
+function norm(s) {
+  return String(s ?? '').trim().split('').map((ch) => {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xff01 && c <= 0xff5e) return String.fromCharCode(c - 0xfee0);
+    if (ch === '。') return '.';
+    return ch;
+  }).join('').split(' ').join('').replace(/[万亿元克米°度]$/, '');
+}
+const isNum = (v) => v !== '' && Number.isFinite(Number(v));
+function same(q, v) {
+  if (q.type === 'choice' || q.exact) return v === norm(q.answer);
+  return isNum(v) && Math.abs(Number(v) - Number(q.answer)) < 1e-9;
+}
+function judge(q, raw) {
+  const v = norm(raw);
+  if (v === '') return { correct: false, hint: '这题没有作答。' };
+  if (same(q, v)) return { correct: true };
+  for (const [k, h] of Object.entries(q.mistakes || {})) {
+    if (same({ ...q, answer: k }, v) && !same(q, k)) return { correct: false, hint: h };
+  }
+  if (q.exact && isNum(v) && Math.abs(Number(v) - Number(q.answer)) < 1e-9) return { correct: false, hint: '大小对了，但写法不符合题目要求。' };
+  return { correct: false, hint: '' };
+}
+
+// ---------- 组卷 ----------
+function makePaper(mode) {
+  const kps = mode === 'exam' ? TEMPLATES.map((t) => t.kp) : openEntries().map((e) => e.kp);
+  round += 1;
+  save(LS.round, round);
+  const questions = kps.map((kp, i) => {
+    const t = tplOf(kp), used = wb[kp]?.seen ?? [];
+    let q, tries = 0;
+    do { q = t.gen(); tries += 1; } while (used.includes(q.text) && tries < 80);
+    return { no: i + 1, kp, name: t.name, unit: t.unit, ...q };
+  });
+  questions.sort((a, b) => a.unit - b.unit).forEach((q, i) => { q.no = i + 1; });
+  paper = { mode, round, questions, answers: {}, unsure: {} };
+  renderPaper();
+}
+
+// ---------- 错题本规则（体验版：每做一轮算一次练习） ----------
+function applyResults(results) {
+  const events = [];
+  for (const r of results) {
+    const { kp, name, text, answer } = r.q;
+    let e = wb[kp];
+    if (e) e.seen = [...(e.seen ?? []), text].slice(-20);
+    const create = () => (wb[kp] = { kp, name, misses: 0, passes: [], seen: [text], status: 'active', firstWrong: { text, input: r.input, answer } });
+    if (!r.correct) {
+      if (!e) e = create();
+      if (e.status === 'graduated') events.push(`「${name}」又做错了，重新回到错题本。`);
+      e.misses += 1;
+      e.passes = [];
+      e.status = 'active';
+      e.unsureOnly = false;
+      e.lastWrongRound = paper.round;
+      r.book = e.misses > 1 ? `又错了（一共错 ${e.misses} 次），通过次数清零` : '记进错题本';
+      if (e.misses === 3) events.push(`👨‍👩‍👧 「${name}」已经错了 3 次，建议请爸爸妈妈先讲一讲再练。`);
+    } else if (r.unsure) {
+      if (!e) { e = create(); e.unsureOnly = true; e.lastWrongRound = paper.round; r.book = '答对了但不确定，记进错题本'; }
+      else if (e.status === 'active') r.book = '答对了但不确定，这次不算通过';
+    } else if (e && e.status === 'active' && e.lastWrongRound !== paper.round && !e.passes.includes(paper.round)) {
+      e.passes.push(paper.round);
+      if (e.passes.length >= PASS_NEED) {
+        e.status = 'graduated';
+        e.graduatedRound = paper.round;
+        events.push(`🎓 「${name}」毕业了！换了数字，两轮都做对。`);
+        r.book = '毕业 🎓';
+      } else r.book = `通过 ${e.passes.length}/${PASS_NEED}，下一轮换数字再做对就毕业`;
+    }
+  }
+  save(LS.wb, wb);
+  return events;
+}
+
+function submit() {
+  const blank = paper.questions.filter((q) => norm(paper.answers[q.no]) === '').length;
+  if (blank && !confirm(`还有 ${blank} 题没做，确定交卷吗？`)) return;
+  const results = paper.questions.map((q) => ({ q, input: paper.answers[q.no] ?? '', unsure: Boolean(paper.unsure[q.no]), ...judge(q, paper.answers[q.no]) }));
+  renderResult(results, applyResults(results));
+}
+
+// ---------- 页面 ----------
+const app = document.getElementById('app');
+
+function renderHome() {
+  const open = openEntries().length, grad = Object.values(wb).filter((e) => e.status === 'graduated').length;
+  app.innerHTML = `
+  <h1>五年级上册 · 数学练习</h1>
+  <div class='sub'>体验版 · 第一到第三单元 · 共 ${TEMPLATES.length} 个知识点</div>
+  <div class='card'><b>怎么用</b>
+    <ol style='margin:6px 0 0;padding-left:22px'>
+      <li>先做一张诊断卷，每个知识点 1 题，全部做完再看答案。</li>
+      <li>拿不准的题勾上“不确定”，就算答对了也会记进错题本。</li>
+      <li>错题本里的题会换数字再考，之后两轮都做对就算“毕业”。</li>
+    </ol></div>
+  <div class='btns'>
+    <button data-act='exam'>做诊断卷（${TEMPLATES.length} 题）</button>
+    <button data-act='retry' ${open ? '' : 'disabled'}>练错题（${open} 道）</button>
+    <button class='ghost' data-act='book'>看错题本</button>
+  </div>
+  <div class='sub'>错题本：待复练 ${open} 道，已毕业 ${grad} 道 · 已经做了 ${round} 轮</div>
+  <div class='btns'><button class='ghost' data-act='reset'>清空记录</button></div>`;
+}
+
+function renderPaper() {
+  const title = paper.mode === 'exam' ? '诊断卷' : '错题复练（已换数字）';
+  let html = `<h1>${title}</h1><div class='sub'>第 ${paper.round} 轮 · ${paper.questions.length} 题 · 全部做完再交卷，交卷后才显示答案</div>`;
+  let unit = 0;
+  for (const q of paper.questions) {
+    if (q.unit !== unit) { unit = q.unit; html += `<h2>${UNITS[unit]}</h2>`; }
+    const box = q.type === 'choice'
+      ? `<div class='choices'>${q.choices.map((c) => `<button class='choice' data-q='${q.no}' data-v='${esc(c)}'>${esc(c)}</button>`).join('')}</div>`
+      : `<input class='ans' data-q='${q.no}' inputmode='decimal' autocomplete='off' placeholder='填答案'>`;
+    html += `<div class='card'><div><span class='q-no'>${q.no}</span><span class='tag'>${q.name}</span></div>
+      <div class='q-text'>${esc(q.text)}</div>
+      <div style='display:flex;align-items:center;flex-wrap:wrap;gap:8px'>${box}
+      <label class='unsure'><input type='checkbox' data-unsure='${q.no}'> 不确定</label></div></div>`;
+  }
+  html += `<div class='btns'><button data-act='submit'>交卷</button><button class='ghost' data-act='home'>不做了，回首页</button></div>`;
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function renderResult(results, events) {
+  const right = results.filter((r) => r.correct).length;
+  const unsure = results.filter((r) => r.correct && r.unsure).length;
+  let html = `<h1>${paper.mode === 'exam' ? '诊断卷' : '错题复练'} · 成绩</h1>
+    <div class='card' style='text-align:center'><div class='score'>${right} / ${results.length}</div>
+    <div class='sub'>答对 ${right} 题${unsure ? `，其中 ${unsure} 题标了“不确定”` : ''}</div></div>`;
+  html += events.map((t) => `<div class='event'>${esc(t)}</div>`).join('');
+  for (const r of results) {
+    const cls = !r.correct ? 'bad' : r.unsure ? 'mid' : 'ok';
+    const verdict = !r.correct ? '✖ 错了' : r.unsure ? '✔ 对了（但不确定）' : '✔ 对了';
+    html += `<div class='card ${cls}'><div><span class='q-no'>${r.q.no}</span><span class='verdict'>${verdict}</span><span class='tag'>${r.q.name}</span></div>
+      <div class='q-text'>${esc(r.q.text)}</div>
+      <div>你的答案：<b>${r.input === '' ? '（没写）' : esc(r.input)}</b>${r.correct ? '' : `　正确答案：<b>${esc(r.q.answer)}</b>`}</div>
+      ${r.hint ? `<div class='hint'>💡 ${esc(r.hint)}</div>` : ''}
+      ${r.correct && !r.unsure ? '' : `<div class='explain'>${esc(r.q.explain)}</div>`}
+      ${r.book ? `<div class='sub'>📒 ${esc(r.book)}</div>` : ''}</div>`;
+  }
+  const open = openEntries().length;
+  html += `<div class='btns'><button data-act='retry' ${open ? '' : 'disabled'}>换数字练错题（${open} 道）</button>
+    <button class='ghost' data-act='book'>看错题本</button><button class='ghost' data-act='home'>回首页</button></div>`;
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function renderBook() {
+  const list = Object.values(wb).sort((a, b) => (a.status === b.status ? 0 : a.status === 'active' ? -1 : 1));
+  let html = `<h1>错题本</h1><div class='sub'>每道错题要在之后的两轮里换数字做对，才算毕业。体验版里每做一轮算一次练习，正式版按天算。</div>`;
+  if (!list.length) html += `<div class='card'>还没有错题。先去做一张诊断卷吧。</div>`;
+  else {
+    html += `<div class='card'><table><tr><th>知识点</th><th>状态</th><th>错过</th><th>通过</th></tr>`;
+    html += list.map((e) => `<tr><td>${esc(e.name)}<div class='sub'>第一次：${esc(e.firstWrong.text)}（写了 ${esc(e.firstWrong.input || '空')}，应为 ${esc(e.firstWrong.answer)}）</div></td>
+      <td>${e.status === 'graduated' ? '🎓 已毕业' : e.unsureOnly ? '🤔 不确定' : '📒 待复练'}</td>
+      <td>${e.misses} 次</td>
+      <td class='dots'>${'●'.repeat(e.passes.length)}${'○'.repeat(Math.max(0, PASS_NEED - e.passes.length))}</td></tr>`).join('');
+    html += `</table></div>`;
+  }
+  const open = openEntries().length;
+  html += `<div class='btns'><button data-act='retry' ${open ? '' : 'disabled'}>练错题（${open} 道）</button><button class='ghost' data-act='home'>回首页</button></div>`;
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+app.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('choice')) {
+    const no = b.dataset.q;
+    paper.answers[no] = b.dataset.v;
+    app.querySelectorAll(`.choice[data-q='${no}']`).forEach((x) => x.classList.toggle('on', x === b));
+    return;
+  }
+  const act = b.dataset.act;
+  if (act === 'exam' || act === 'retry') makePaper(act);
+  else if (act === 'submit') submit();
+  else if (act === 'home') renderHome();
+  else if (act === 'book') renderBook();
+  else if (act === 'reset' && confirm('清空错题本和所有记录？')) {
+    wb = {}; round = 0; save(LS.wb, wb); save(LS.round, round); renderHome();
+  }
+});
+const onInput = (ev) => {
+  const t = ev.target;
+  if (!paper) return;
+  if (t.dataset.q) paper.answers[t.dataset.q] = t.value;
+  if (t.dataset.unsure) paper.unsure[t.dataset.unsure] = t.checked;
+};
+app.addEventListener('input', onInput);
+app.addEventListener('change', onInput);
+app.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target.classList.contains('ans')) return;
+  const all = [...app.querySelectorAll('input.ans')];
+  const next = all[all.indexOf(ev.target) + 1];
+  if (next) next.focus();
+});
+
+renderHome();
+</script>
+</body>
+</html>

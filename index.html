@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>五年级上册 · 数学复习</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2b2b;--mute:#8a7f70;--green:#3f9142;--red:#d1493f;--orange:#f2a23a;--line:#eadfcb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:24px 0 8px;color:var(--green)}
+.card h2{margin-top:0}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 18px;background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+.q-no{display:inline-block;min-width:28px;height:28px;border-radius:14px;background:var(--orange);color:#fff;text-align:center;font-size:15px;line-height:28px;margin-right:8px}
+.q-text{font-size:20px;margin:6px 0 10px}
+input.ans{font:inherit;font-size:20px;width:160px;padding:6px 10px;border:2px solid var(--line);border-radius:8px}
+input.ans:focus{outline:none;border-color:var(--orange)}
+.pair{font-size:20px}
+.pair input.ans{width:72px;text-align:center}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{padding:8px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:20px;min-width:56px}
+.choice.on{border-color:var(--orange);background:#fff3df}
+.unsure{display:inline-block;font-size:15px;color:var(--mute);margin:10px 0 0 12px;user-select:none}
+.unit-pick{display:inline-block;padding:4px 0}
+.unit-pick input,.unsure input{width:20px;height:20px;vertical-align:-3px}
+.ok{border-left:6px solid var(--green)}
+.bad{border-left:6px solid var(--red)}
+.mid{border-left:6px solid var(--orange)}
+.verdict{font-weight:600}
+.ok .verdict{color:var(--green)}
+.bad .verdict{color:var(--red)}
+.mid .verdict{color:var(--orange)}
+.hint{background:#fff3df;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:16px}
+.notice{background:#fdecea;border-color:#f3c2bd;color:#8a2a22}
+.explain{color:#555;font-size:16px;margin-top:4px}
+.score{font-size:40px;font-weight:700;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th[colspan]{background:#fbf3e4}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.row h1,.row h2{margin:0}
+.grow{flex:1}
+.warn{color:var(--red)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:#fff3df;color:#9a5d00;white-space:nowrap}
+.tag.red{background:#fdecea;color:var(--red)}
+.tag.blue{background:#e8f0fb;color:#4a7fd1}
+.tag.gray{background:#f1e9da;color:var(--mute)}
+.top{display:grid;grid-template-columns:1fr;gap:16px;margin:4px 0 8px}
+.top .card,.units .card,.pgrid .card{margin:0}
+.hero{background:linear-gradient(135deg,#3f9142,#5cae5f);color:#fff;border:0}
+.hero h1{color:#fff;margin-top:0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.steps span{background:rgba(255,255,255,.2);border-radius:10px;padding:2px 10px;font-size:15px}
+.hero button{background:#fff;color:var(--green);font-size:22px;font-weight:700;padding:14px 28px}
+.stars{text-align:center}
+.stars .n{font-size:44px;font-weight:700;color:var(--orange);line-height:1.2}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.unit summary{list-style:none;cursor:pointer}
+.unit summary::-webkit-details-marker{display:none}
+.unit summary>span,.locked>span{display:block}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f1e9da;margin:8px 0 4px}
+.bar i{display:block}
+.lv-m{background:var(--green)}.lv-p{background:var(--orange)}.lv-w{background:var(--red)}.lv-u{background:#f1e9da}
+.locked{opacity:.55}
+.legend{font-size:13px;color:var(--mute);align-self:center}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}
+.kps{margin-top:8px;font-size:15px}
+.kps div{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:4px 0}
+.wb-item{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.dots{letter-spacing:4px;color:var(--green);font-size:20px;white-space:nowrap}
+.dots .o{color:#ddd}
+.parent-link{text-align:center;margin-top:20px}
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.kcard{font-size:18px;line-height:1.7}
+.kcard ol,.kcard ul{padding-left:1.4em;margin:6px 0}
+.kcard li{margin:4px 0}
+.kps .ghost,.wb-item .ghost{padding:2px 10px;font-size:14px}
+@media (orientation:landscape) and (min-width:1000px){.top{grid-template-columns:3fr 1fr}.units{grid-template-columns:repeat(4,1fr)}.pgrid{grid-template-columns:1fr 1fr}}
+.qgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+.qgrid .card.q{margin:6px 0}
+.keypad{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:12px auto 0;padding:10px;background:var(--bg);border-top:1px solid var(--line)}
+.key{font-size:28px;min-height:64px;padding:0;background:#fff;color:var(--ink);border:2px solid var(--line);touch-action:manipulation}
+.key:active{background:#fff3df;border-color:var(--orange)}
+.key.zero{grid-column:span 3}
+.key.fn{font-size:20px;background:#f4ede0}
+.key.go{font-size:20px;background:var(--green);color:#fff;border-color:var(--green)}
+/* iPad Air 4 横屏宽 1180px：放宽版心，短题排两列；应用题那页（single）仍一列 */
+@media (orientation:landscape) and (min-width:1000px){main{max-width:1160px}.qgrid{grid-template-columns:1fr 1fr}.qgrid.single{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id='app'><p class='sub'>正在打开……</p></main>
+<noscript><p>这个页面要开启 JavaScript 才能用。</p></noscript>
+<script type='module' src='src/ui/app.js'></script>
+</body>
+</html>

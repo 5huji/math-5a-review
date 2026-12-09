@@ -1,0 +1,11 @@
+{
+  "name": "math-5a-review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "五上数学复习工具（西师版），家用",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 5173"
+  }
+}
